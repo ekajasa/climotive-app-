@@ -1,0 +1,126 @@
+:root {
+  --primary: #4f6fae;
+  --secondary: #4fb3a8;
+  --accent: #9bd18b;
+  --light: #d9ee8a;
+  --white: #ffffff;
+  --text: #2c2c2c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: 
+  linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+  url('earth.jpg') no-repeat center center/cover;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+h2 {
+  font-size: 22px;
+  color: white;
+}
+
+.app {
+  width: 95%;
+  max-width: 1200px;
+}
+
+header {
+  text-align: center;
+  color: white;
+  margin-bottom: 20px;
+}
+
+.layout {
+  display: flex;
+  gap: 20px;
+}
+
+/* 3 kolone */
+.left, .middle {
+  flex: 1;
+}
+
+/* chart malo veći */
+.right {
+  flex: 1.5;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.2); /* lagano prozirno bijelo */
+  backdrop-filter: blur(10px); /* lagani blur iza */
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  height: 100%;
+  color: white; /* svijetli tekst */
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.result {
+  margin-top: 15px;
+  font-size: 18px;
+  font-weight: bold;
+  color: white;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+li {
+  padding: 8px;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+/* gumb za brisanje povijesti */
+#clearHistory {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #e74c3c;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* mobilno */
+@media (max-width: 700px) {
+  .layout {
+    flex-direction: column;
+  }
+}

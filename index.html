@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <title>Climotive</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="app">
+  <header>
+    <h1>Climotive</h1>
+    <p>Praćenje CO₂ otiska</p>
+  </header>
+
+  <div class="layout">
+
+    <!-- LIJEVO: UNOS -->
+    <div class="left">
+      <div class="card">
+        <h2>Unos</h2>
+
+        <label>Kilometri (dnevno)</label>
+        <input type="number" id="transport" placeholder="npr. 10">
+
+        <label>Prijevoz</label>
+        <select id="transportType">
+          <option value="0.21">Auto</option>
+          <option value="0.05">Javni prijevoz</option>
+          <option value="0">Bicikl / pješačenje</option>
+        </select>
+
+        <label>Mjesečna potrošnja energije (kWh)</label>
+        <input type="number" id="energy" placeholder="npr. 150">
+
+        <label>Prehrana</label>
+        <select id="food">
+          <option value="5">Mesna</option>
+          <option value="3">Mješovita</option>
+          <option value="1.5">Vegetarijanska</option>
+          <option value="1">Veganska</option>
+        </select>
+
+        <button onclick="calculateCO2()">Izračunaj</button>
+
+        <div class="result" id="result"></div>
+      </div>
+    </div>
+
+    <!-- SREDINA: POVIJEST -->
+    <div class="middle">
+  <div class="card">
+    <h2>Povijest</h2>
+    <ul id="history"></ul>
+    <button id="clearHistory">Obriši povijest</button>
+  </div>
+</div>
+
+    <!-- DESNO: CHART -->
+    <div class="right">
+      <div class="card">
+        <h2>Graf</h2>
+        <canvas id="chart" height="150"></canvas>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let historyData = JSON.parse(localStorage.getItem('co2Data')) || [];
+let chart;
+
+// INIT
+window.onload = function() {
+  renderHistory();
+  renderChart();
+};
+
+function calculateCO2() {
+  const transport = parseFloat(document.getElementById('transport').value) || 0;
+  const transportType = parseFloat(document.getElementById('transportType').value);
+  const energyMonthly = parseFloat(document.getElementById('energy').value) || 0;
+  const food = parseFloat(document.getElementById('food').value);
+
+  const transportCO2 = transport * transportType;
+
+  const energyDaily = energyMonthly / 30;
+  const energyCO2 = energyDaily * 0.233;
+
+  const total = transportCO2 + energyCO2 + food;
+
+  document.getElementById('result').innerText =
+    `CO₂ (dnevno): ${total.toFixed(2)} kg`;
+
+  saveHistory(total);
+}
+
+function saveHistory(value) {
+  const date = new Date().toLocaleDateString();
+
+  historyData.push({ date, value });
+
+  localStorage.setItem('co2Data', JSON.stringify(historyData));
+
+  renderHistory();
+  updateChart();
+}
+
+function renderHistory() {
+  const list = document.getElementById('history');
+  list.innerHTML = '';
+
+  historyData.forEach(entry => {
+    const li = document.createElement('li');
+    li.textContent = `${entry.date} - ${entry.value.toFixed(2)} kg`;
+    list.appendChild(li);
+  });
+}
+
+// CHART
+function renderChart() {
+  const ctx = document.getElementById('chart').getContext('2d');
+
+  chart = new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: historyData.map(e => e.date),
+    datasets: [{
+      label: 'CO₂ (kg)',
+      data: historyData.map(e => e.value),
+      borderWidth: 2,
+      tension: 0.3,
+      borderColor: '#19bd58', // linija grafa bijela
+      backgroundColor: '#19bd58' // fill ispod linije
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        display: true,
+        labels: { color: 'white' } // legend tekst bijel
+      }
+    },
+    scales: {
+      x: {
+        ticks: { color: 'white' }, // X-os bijela
+        grid: { color: 'rgba(255,255,255,0.2)' }
+      },
+      y: {
+        ticks: { color: 'white' }, // Y-os bijela
+        grid: { color: 'rgba(255,255,255,0.2)' }
+      }
+    }
+  }
+});
+
+}
+
+function updateChart() {
+  chart.data.labels = historyData.map(e => e.date);
+  chart.data.datasets[0].data = historyData.map(e => e.value);
+  chart.update();
+}
+
+document.getElementById('clearHistory').addEventListener('click', () => {
+  if (confirm("Jeste li sigurni da želite obrisati povijest?")) {
+    historyData = [];
+    localStorage.removeItem('co2Data');
+    renderHistory();
+    updateChart();
+  }
+});
+
+</script>
+
+</body>
+</html>
